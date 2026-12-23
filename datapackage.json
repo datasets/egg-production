@@ -1,0 +1,1161 @@
+{
+  "name": "egg-production",
+  "title": "Egg Production by Country",
+  "description": "Eggs, laying hens and eggs per person for about 200 countries and territories since 1961. The world's hens now lay about 1.8 trillion eggs a year, or 218 for each person, up from 88 in 1961.",
+  "keywords": [
+    "egg production by country",
+    "eggs produced per year",
+    "largest egg producers",
+    "china egg production",
+    "india egg production",
+    "egg production per capita",
+    "laying hens by country",
+    "how many eggs are produced"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://www.fao.org/contact-us/terms/db-terms-of-use/en/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "FAO, FAOSTAT: Crops and livestock products",
+      "path": "https://www.fao.org/faostat/en/#data/QCL"
+    },
+    {
+      "title": "FAO, FAOSTAT: Annual population (from the UN's World Population Prospects 2024)",
+      "path": "https://www.fao.org/faostat/en/#data/OA"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 550,
+    "gate": {
+      "minRows": 197,
+      "key": [
+        "country"
+      ],
+      "maxKeyLoss": 0,
+      "dateField": "year",
+      "resources": {
+        "data/countries.csv": {
+          "minRows": 11750,
+          "key": [
+            "country",
+            "year"
+          ],
+          "maxKeyLoss": 0,
+          "dateField": "year"
+        },
+        "data/regions.csv": {
+          "minRows": 2200,
+          "key": [
+            "region",
+            "year"
+          ],
+          "maxKeyLoss": 0,
+          "dateField": "year"
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/summary.csv",
+      "name": "summary",
+      "title": "Latest egg production, one row per country",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory, named as FAO names it.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO 3166-1 country code.",
+            "constraints": {
+              "required": true,
+              "pattern": "[A-Z]{3}"
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Newest year in the dataset. The columns up to hen_eggs_kg_per_person are for this year.",
+            "constraints": {
+              "required": true,
+              "minimum": 1961
+            }
+          },
+          {
+            "name": "eggs_tonnes",
+            "type": "number",
+            "description": "Eggs produced in that year, in tonnes: hen eggs and eggs of other birds. Blank if FAO has no figure for that year; see last_eggs_tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "share_of_world_percent",
+            "type": "number",
+            "description": "Share of the world's egg production by weight that year, %. Worked out here.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "hen_eggs_thousands",
+            "type": "number",
+            "description": "Number of hen eggs produced in that year, in thousands. Filled for most of the EU countries with no weight.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_per_person",
+            "type": "number",
+            "description": "Number of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_kg_per_person",
+            "type": "number",
+            "description": "Kilograms of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "eggs_tonnes_ten_years_earlier",
+            "type": "number",
+            "description": "Eggs produced ten years before, in tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "change_over_ten_years_percent",
+            "type": "number",
+            "description": "Change in egg production over those ten years, %. Blank if either figure is missing."
+          },
+          {
+            "name": "peak_year",
+            "type": "integer",
+            "description": "Year with the highest egg production on record here; the latest one if tied.",
+            "constraints": {
+              "minimum": 1961
+            }
+          },
+          {
+            "name": "peak_eggs_tonnes",
+            "type": "number",
+            "description": "Eggs produced in the peak year, in tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "last_year_with_figure",
+            "type": "integer",
+            "description": "Last year with an egg weight for the country.",
+            "constraints": {
+              "minimum": 1961
+            }
+          },
+          {
+            "name": "last_eggs_tonnes",
+            "type": "number",
+            "description": "Eggs produced in that last year, in tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "eggs_tonnes_status",
+            "type": "string",
+            "description": "Where the newest weight comes from: official (reported by the country), estimated or imputed (worked out by FAO), external (from another organisation, FAO's \"unofficial figure\") or missing. Blank if FAO has no row.",
+            "constraints": {
+              "enum": [
+                "official",
+                "estimated",
+                "imputed",
+                "external",
+                "missing"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/countries.csv",
+      "name": "countries",
+      "title": "Eggs and laying hens by country and year",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "country",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or territory, named as FAO names it.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter ISO 3166-1 country code. Blank for former states such as the USSR.",
+            "constraints": {
+              "pattern": "[A-Z]{3}"
+            }
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "country, or former state (the USSR, Yugoslavia, Czechoslovakia, Belgium-Luxembourg and others, until they split).",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "country",
+                "former state"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year.",
+            "constraints": {
+              "required": true,
+              "minimum": 1961
+            }
+          },
+          {
+            "name": "eggs_tonnes",
+            "type": "number",
+            "description": "Eggs produced, in tonnes: hen eggs and eggs of other birds, in the shell. Includes eggs for hatching. Blank from 2018 or 2020 for many EU countries (see Caveats).",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_tonnes",
+            "type": "number",
+            "description": "Hen eggs produced, in tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_thousands",
+            "type": "number",
+            "description": "Number of hen eggs produced, in thousands. For the world, 1991 is too low because FAO has no count for the USSR and some other states.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "laying_hens_thousands",
+            "type": "number",
+            "description": "Laying hens, in thousands. World and European totals before 1973 leave out the United Kingdom, which has no figure.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "eggs_per_hen",
+            "type": "number",
+            "description": "Eggs laid per hen in the year, as FAO gives it. Often an assumption, and unreliable where it is above about 330. Too high for Northern Europe before 1973, because the UK's hens are missing.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "share_of_world_percent",
+            "type": "number",
+            "description": "Share of the world's egg production by weight that year, %. Worked out here.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "hen_eggs_per_person",
+            "type": "number",
+            "description": "Number of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_kg_per_person",
+            "type": "number",
+            "description": "Kilograms of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "eggs_tonnes_status",
+            "type": "string",
+            "description": "Where the weight comes from: official (reported by the country), estimated or imputed (worked out by FAO), external (from another organisation, FAO's \"unofficial figure\") or missing. Blank if FAO has no row.",
+            "constraints": {
+              "enum": [
+                "official",
+                "estimated",
+                "imputed",
+                "external",
+                "missing"
+              ]
+            }
+          },
+          {
+            "name": "hen_eggs_thousands_status",
+            "type": "string",
+            "description": "The same for the number of hen eggs.",
+            "constraints": {
+              "enum": [
+                "official",
+                "estimated",
+                "imputed",
+                "external",
+                "missing"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/regions.csv",
+      "name": "regions",
+      "title": "Eggs and laying hens for the world, continents and country groups",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "region",
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "region",
+            "type": "string",
+            "description": "World, continent, region or group, named as FAO names it.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "region_type",
+            "type": "string",
+            "description": "world, continent, subregion, country group (such as least developed countries; these overlap) or combined area (China with Hong Kong, Macao and Taiwan).",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "world",
+                "continent",
+                "subregion",
+                "country group",
+                "combined area"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year.",
+            "constraints": {
+              "required": true,
+              "minimum": 1961
+            }
+          },
+          {
+            "name": "eggs_tonnes",
+            "type": "number",
+            "description": "Eggs produced, in tonnes: hen eggs and eggs of other birds, in the shell. Includes eggs for hatching. Blank from 2018 or 2020 for many EU countries (see Caveats).",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_tonnes",
+            "type": "number",
+            "description": "Hen eggs produced, in tonnes.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_thousands",
+            "type": "number",
+            "description": "Number of hen eggs produced, in thousands. For the world, 1991 is too low because FAO has no count for the USSR and some other states.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "laying_hens_thousands",
+            "type": "number",
+            "description": "Laying hens, in thousands. World and European totals before 1973 leave out the United Kingdom, which has no figure.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "eggs_per_hen",
+            "type": "number",
+            "description": "Eggs laid per hen in the year, as FAO gives it. Often an assumption, and unreliable where it is above about 330. Too high for Northern Europe before 1973, because the UK's hens are missing.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "share_of_world_percent",
+            "type": "number",
+            "description": "Share of the world's egg production by weight that year, %. Worked out here.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "hen_eggs_per_person",
+            "type": "number",
+            "description": "Number of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hen_eggs_kg_per_person",
+            "type": "number",
+            "description": "Kilograms of hen eggs produced per person in the population. Worked out here.",
+            "constraints": {
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "largest-producers",
+      "title": "China makes 36 million tonnes of eggs a year, more than five times as many as the US",
+      "description": "Eggs produced each year, in millions of tonnes, including those of ducks and other birds. China has been the largest producer since 1984 and makes more than a third of the world's eggs, up from a tenth in 1961. India passed the United States in 2020. So did Indonesia in 2023: it now makes 6.8 million tonnes, but isn't shown.",
+      "resources": [
+        "countries"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": {
+              "field": "country",
+              "oneOf": [
+                "China, mainland",
+                "India",
+                "United States of America"
+              ]
+            }
+          },
+          {
+            "filter": "isValid(datum.eggs_tonnes) && datum.eggs_tonnes !== ''"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "x"
+          },
+          {
+            "calculate": "toNumber(datum.eggs_tonnes) / 1000000.0",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country === 'China, mainland' ? 'China' : datum.country === 'India' ? 'India' : datum.country === 'United States of America' ? 'United States' : ''",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.lab === 'China' ? 0 : datum.lab === 'India' ? -5 : datum.lab === 'United States' ? 7 : 0",
+            "as": "ldy"
+          },
+          {
+            "window": [
+              {
+                "op": "lag",
+                "field": "x",
+                "as": "px"
+              }
+            ],
+            "sort": [
+              {
+                "field": "x"
+              }
+            ],
+            "groupby": [
+              "lab"
+            ]
+          },
+          {
+            "calculate": "isValid(datum.px) && datum.x - datum.px > 1.5 ? 1 : 0",
+            "as": "brk"
+          },
+          {
+            "window": [
+              {
+                "op": "sum",
+                "field": "brk",
+                "as": "seg"
+              }
+            ],
+            "sort": [
+              {
+                "field": "x"
+              }
+            ],
+            "groupby": [
+              "lab"
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "quantitative",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "tickCount": 8,
+              "format": "d"
+            },
+            "scale": {
+              "nice": false,
+              "zero": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Eggs, million tonnes",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 40
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "China",
+                    "India",
+                    "United States"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#c2410c",
+                    "#2563eb"
+                  ]
+                }
+              },
+              "detail": {
+                "field": "seg",
+                "type": "nominal"
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Country"
+                },
+                {
+                  "field": "x",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "title": "Eggs, million tonnes",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "count",
+                    "as": "nseg"
+                  }
+                ],
+                "groupby": [
+                  "lab",
+                  "seg"
+                ]
+              },
+              {
+                "filter": "datum.nseg === 1"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 22,
+              "opacity": 1
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Eggs, million tonnes",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 40
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "China",
+                    "India",
+                    "United States"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#c2410c",
+                    "#2563eb"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "x",
+                    "as": "lastx"
+                  }
+                ],
+                "groupby": [
+                  "lab"
+                ]
+              },
+              {
+                "filter": "datum.x - datum.lastx == 0"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "baseline": "middle",
+              "dx": 7,
+              "dy": {
+                "expr": "datum.ldy"
+              },
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Eggs, million tonnes",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 40
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "text": {
+                "field": "lab"
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "China",
+                    "India",
+                    "United States"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#c2410c",
+                    "#2563eb"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "eggs-per-person",
+      "title": "The world makes 11.5 kg of hen eggs per person a year, up from 4.7 kg in 1961",
+      "description": "Hen eggs produced in the world each year, divided by its population. The 2024 figure comes to about 218 eggs for each person, against 88 in 1961. It counts all hen eggs, including those kept for hatching. Most of the jump in 2017 comes from Indonesia, whose reported output tripled that year.",
+      "resources": [
+        "regions"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "filter": {
+              "field": "region",
+              "oneOf": [
+                "World"
+              ]
+            }
+          },
+          {
+            "filter": "isValid(datum.hen_eggs_kg_per_person) && datum.hen_eggs_kg_per_person !== ''"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "x"
+          },
+          {
+            "calculate": "toNumber(datum.hen_eggs_kg_per_person) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.region === 'World' ? 'World' : ''",
+            "as": "lab"
+          },
+          {
+            "calculate": "datum.lab === 'World' ? 0 : 0",
+            "as": "ldy"
+          },
+          {
+            "window": [
+              {
+                "op": "lag",
+                "field": "x",
+                "as": "px"
+              }
+            ],
+            "sort": [
+              {
+                "field": "x"
+              }
+            ],
+            "groupby": [
+              "lab"
+            ]
+          },
+          {
+            "calculate": "isValid(datum.px) && datum.x - datum.px > 1.5 ? 1 : 0",
+            "as": "brk"
+          },
+          {
+            "window": [
+              {
+                "op": "sum",
+                "field": "brk",
+                "as": "seg"
+              }
+            ],
+            "sort": [
+              {
+                "field": "x"
+              }
+            ],
+            "groupby": [
+              "lab"
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "x",
+            "type": "quantitative",
+            "title": null,
+            "axis": {
+              "grid": false,
+              "tickCount": 8,
+              "format": "d"
+            },
+            "scale": {
+              "nice": false,
+              "zero": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Hen eggs, kg per person a year",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 14
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "World"
+                  ],
+                  "range": [
+                    "#111827"
+                  ]
+                }
+              },
+              "detail": {
+                "field": "seg",
+                "type": "nominal"
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Area"
+                },
+                {
+                  "field": "x",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "title": "Hen eggs, kg per person a year",
+                  "format": ",.1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "count",
+                    "as": "nseg"
+                  }
+                ],
+                "groupby": [
+                  "lab",
+                  "seg"
+                ]
+              },
+              {
+                "filter": "datum.nseg === 1"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 22,
+              "opacity": 1
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Hen eggs, kg per person a year",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 14
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "color": {
+                "field": "lab",
+                "type": "nominal",
+                "legend": null,
+                "scale": {
+                  "domain": [
+                    "World"
+                  ],
+                  "range": [
+                    "#111827"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "x": 1962,
+                  "v": 4.69,
+                  "t": "4.7 kg"
+                }
+              ]
+            },
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dy": -12,
+              "fontSize": 12,
+              "color": "#4b5563",
+              "lineBreak": "\n"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Hen eggs, kg per person a year",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 14
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          },
+          {
+            "data": {
+              "values": [
+                {
+                  "x": 2023,
+                  "v": 11.48,
+                  "t": "11.5 kg"
+                }
+              ]
+            },
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dy": -12,
+              "fontSize": 12,
+              "color": "#4b5563",
+              "lineBreak": "\n"
+            },
+            "encoding": {
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "title": "Hen eggs, kg per person a year",
+                "scale": {
+                  "zero": true,
+                  "domainMax": 14
+                },
+                "axis": {
+                  "tickCount": 6,
+                  "format": ",.0f"
+                }
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "per-person-largest",
+      "title": "Mexico makes 25 kg of hen eggs per person a year, against 19 kg in the US and 6 kg in India",
+      "description": "Hen eggs produced in 2024 per person, in the ten countries that make most eggs. Mexico's 25 kg is about 470 eggs a person. This is what each country produces, not what people eat: some eggs are exported, hatched or lost. The world average is 11.5 kg.",
+      "resources": [
+        "summary"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 24
+        },
+        "transform": [
+          {
+            "filter": "isValid(datum.hen_eggs_kg_per_person) && datum.hen_eggs_kg_per_person !== ''"
+          },
+          {
+            "calculate": "(toNumber(datum.hen_eggs_kg_per_person)) / 1",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.country === 'China, mainland' ? 'China' : datum.country === 'United States of America' ? 'United States' : datum.country === 'Russian Federation' ? 'Russia' : datum.country === 'Türkiye' ? 'Turkey' : datum.country",
+            "as": "lab"
+          },
+          {
+            "calculate": "toNumber(datum.eggs_tonnes)",
+            "as": "size"
+          },
+          {
+            "window": [
+              {
+                "op": "row_number",
+                "as": "rank"
+              }
+            ],
+            "sort": [
+              {
+                "field": "size",
+                "order": "descending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rank <= 10"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "lab",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelLimit": 220,
+              "labelFontSize": 12
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Hen eggs, kg per person, 2024",
+            "axis": {
+              "tickCount": 6,
+              "grid": false
+            },
+            "scale": {
+              "domainMax": 28
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": {
+                    "field": "lab",
+                    "oneOf": [
+                      "Mexico"
+                    ]
+                  },
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "lab",
+                  "title": "Country"
+                },
+                {
+                  "field": "v",
+                  "title": "Hen eggs, kg per person, 2024",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": {
+                "expr": "datum.v < 0 ? 'right' : 'left'"
+              },
+              "dx": {
+                "expr": "datum.v < 0 ? -5 : 5"
+              },
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "v",
+                "type": "quantitative",
+                "format": ".1f"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

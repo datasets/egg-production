@@ -1,0 +1,91 @@
+{
+ "file": "countries",
+ "tolerance": [
+  [
+   1961,
+   0.005
+  ],
+  [
+   2018,
+   0.06
+  ]
+ ],
+ "keep": [
+  [
+   "1783",
+   "5510"
+  ],
+  [
+   "1062",
+   "5510"
+  ],
+  [
+   "1062",
+   "5513"
+  ],
+  [
+   "1062",
+   "5313"
+  ],
+  [
+   "1062",
+   "5413"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "eggs_tonnes",
+   "item": "1783",
+   "element": "5510",
+   "unit": "t"
+  },
+  {
+   "name": "hen_eggs_tonnes",
+   "item": "1062",
+   "element": "5510",
+   "unit": "t"
+  },
+  {
+   "name": "hen_eggs_thousands",
+   "item": "1062",
+   "element": "5513",
+   "unit": "1000 No"
+  },
+  {
+   "name": "laying_hens_thousands",
+   "item": "1062",
+   "element": "5313",
+   "unit": "1000 An"
+  },
+  {
+   "name": "eggs_per_hen",
+   "item": "1062",
+   "element": "5413",
+   "unit": "No/An"
+  }
+ ],
+ "status": [
+  "eggs_tonnes",
+  "hen_eggs_thousands"
+ ],
+ "population": true,
+ "ratios": [
+  {
+   "name": "hen_eggs_per_person",
+   "top": "hen_eggs_thousands",
+   "bottom": "population"
+  },
+  {
+   "name": "hen_eggs_kg_per_person",
+   "top": "hen_eggs_tonnes",
+   "bottom": "population",
+   "decimals": 3
+  }
+ ],
+ "summary_extra": [
+  "hen_eggs_thousands",
+  "hen_eggs_per_person",
+  "hen_eggs_kg_per_person"
+ ],
+ "former_states": true
+}
